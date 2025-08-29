@@ -1,3 +1,16 @@
+import { config } from './config.js';
+// import { setupAuthListeners } from './auth.js';
+import { UIManager } from './ui.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+    try {
+        window.app = new VideoStreamingApp();
+        window.app.init();
+    } catch (error) {
+        console.error('Failed to initialize app:', error);
+    }
+});
+
 class VideoStreamingApp {
     constructor() {
         this.videoManager = null;
@@ -418,6 +431,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const app = new VideoStreamingApp();
     await app.init();
 });
+
+// document.addEventListener('DOMContentLoaded', () => {
+//     console.log('DOM Loaded - Setting up listeners');
+//     setupAuthListeners();
+// });
 
 // Export for potential external use
 window.VideoStreamingApp = VideoStreamingApp;

@@ -8,25 +8,25 @@ const pool = mysql.createPool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    waitForConnections: true,
+    port: process.env.DB_PORT,
+    ssl: {
+        rejectUnauthorized: false // For development only
+    },
     connectionLimit: 10,
-    queueLimit: 0,
-    // Handle connection drops
-    acquireTimeout: 60000,
-    timeout: 60000,
-    // Charset for proper unicode support
-    charset: 'utf8mb4'
+    waitForConnections: true,
+    queueLimit: 0
 });
 
-// Test connection on startup
-pool.getConnection()
-    .then(connection => {
-        console.log('Database connected successfully');
+// Test the connection
+async function testConnection() {
+    try {
+        const connection = await pool.getConnection();
+        console.log('✅ Database connected successfully');
         connection.release();
-    })
-    .catch(error => {
-        console.error('Database connection failed:', error);
-        process.exit(1);
-    });
+    } catch (error) {
+        console.error('❌ Database connection failed:', error.message);
+        throw error;
+    }
+}
 
-module.exports = pool;
+module.exports = { pool, testConnection };

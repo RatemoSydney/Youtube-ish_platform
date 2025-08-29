@@ -8,6 +8,11 @@ const router = express.Router();
 // Get user profile
 router.get('/:userId', async (req, res) => {
     try {
+        // Add input validation
+        if (!Number.isInteger(parseInt(req.params.userId))) {
+            return res.status(400).json({ error: 'Invalid user ID' });
+        }
+        
         const { userId } = req.params;
         
         const query = `

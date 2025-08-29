@@ -1,10 +1,16 @@
-class UIManager {
+import { config } from './config.js';
+import { auth } from './auth.js';
+import { api } from './api.js';
+import { videoManager } from './video.js';
+
+export class UIManager {
     constructor() {
         this.currentPage = 'home';
         this.currentTheme = localStorage.getItem('theme') || 'light';
         this.initializeTheme();
         this.bindEvents();
         this.initializeNavigation();
+        this.initializeAuthButtons();
     }
 
     bindEvents() {
@@ -53,11 +59,6 @@ class UIManager {
 
         // Modal management
         const authModal = document.getElementById('auth-modal');
-        const modalClose = document.getElementById('modal-close');
-        
-        modalClose?.addEventListener('click', () => {
-            this.hideAuthModal();
-        });
         
         authModal?.addEventListener('click', (e) => {
             if (e.target === authModal) {
@@ -269,7 +270,13 @@ class UIManager {
     }
 
     showAuthModal(mode = 'login') {
-        const modal = document.getElementById('auth-modal');
+        const authModal = document.getElementById('modal');
+        if (!authModal) {
+            console.error('Auth modal not found');
+            return;
+        }
+        authModal.style.display = 'block';
+
         const loginForm = document.getElementById('login-form');
         const registerForm = document.getElementById('register-form');
         const modalTitle = document.getElementById('modal-title');
@@ -291,13 +298,32 @@ class UIManager {
             authSwitchLink.textContent = 'Login here';
             authSwitchLink.onclick = () => this.showAuthModal('login');
         }
-
-        modal.classList.remove('hidden');
     }
 
     hideAuthModal() {
-        const modal = document.getElementById('auth-modal');
-        modal.classList.add('hidden');
+        const authModal = document.getElementById('modal');
+        if (authModal) {
+            authModal.style.display = 'none';
+        }
+    }
+
+    initializeAuthButtons() {
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        
+        loginBtn?.addEventListener('click', () => {
+            this.showAuthModal('login');
+        });
+
+        registerBtn?.addEventListener('click', () => {
+            this.showAuthModal('register');
+        });
+
+        // Modal close button
+        const modalClose = document.getElementById('modal-close');
+        modalClose?.addEventListener('click', () => {
+            this.hideAuthModal();
+        });
     }
 
     showLoading() {
