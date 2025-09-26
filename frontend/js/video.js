@@ -141,3 +141,5 @@ class VideoManager {
         }
     }
 }
+
+export const videoManager = new VideoManager();

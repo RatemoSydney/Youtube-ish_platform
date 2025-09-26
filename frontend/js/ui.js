@@ -270,11 +270,12 @@ export class UIManager {
     }
 
     showAuthModal(mode = 'login') {
-        const authModal = document.getElementById('modal');
+        const authModal = document.getElementById('auth-modal');
         if (!authModal) {
             console.error('Auth modal not found');
             return;
         }
+        console.log('Showing auth modal:', mode);
         authModal.style.display = 'block';
 
         const loginForm = document.getElementById('login-form');
@@ -289,87 +290,96 @@ export class UIManager {
             registerForm.classList.add('hidden');
             authSwitchText.textContent = "Don't have an account?";
             authSwitchLink.textContent = 'Register here';
-            authSwitchLink.onclick = () => this.showAuthModal('register');
         } else {
             modalTitle.textContent = 'Register';
             loginForm.classList.add('hidden');
             registerForm.classList.remove('hidden');
             authSwitchText.textContent = 'Already have an account?';
             authSwitchLink.textContent = 'Login here';
-            authSwitchLink.onclick = () => this.showAuthModal('login');
         }
     }
 
     hideAuthModal() {
-        const authModal = document.getElementById('modal');
+        const authModal = document.getElementById('auth-modal');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        
         if (authModal) {
             authModal.style.display = 'none';
+            // Reset forms
+            loginForm?.reset();
+            registerForm?.reset();
         }
     }
 
     initializeAuthButtons() {
         const loginBtn = document.getElementById('login-btn');
         const registerBtn = document.getElementById('register-btn');
+        const logoutBtn = document.getElementById('logout-btn');
         
         loginBtn?.addEventListener('click', () => {
+            console.log('Login clicked');  // Debug log
             this.showAuthModal('login');
         });
 
         registerBtn?.addEventListener('click', () => {
+            console.log('Register clicked');  // Debug log
             this.showAuthModal('register');
         });
 
-        // Modal close button
-        const modalClose = document.getElementById('modal-close');
-        modalClose?.addEventListener('click', () => {
-            this.hideAuthModal();
+        logoutBtn?.addEventListener('click', () => {
+            auth.logout();
+            this.updateNavigation();
+            this.showPage('home');
         });
+
+        // Initialize auth forms
+        this.initializeAuthForms();
     }
 
-    showLoading() {
-        const loading = document.getElementById('loading');
-        if (loading) loading.classList.remove('hidden');
-    }
+    initializeAuthForms() {
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const authSwitchLink = document.getElementById('auth-switch-link');
 
-    hideLoading() {
-        const loading = document.getElementById('loading');
-        if (loading) loading.classList.add('hidden');
-    }
+        loginForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
 
-    showToast(message, type = 'info') {
-        const toastContainer = document.getElementById('toast-container');
-        if (!toastContainer) return;
-
-        const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        toast.textContent = message;
-
-        toastContainer.appendChild(toast);
-
-        // Remove toast after 5 seconds
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
+            const result = await auth.login(username, password);
+            if (result.success) {
+                this.hideAuthModal();
+                this.updateNavigation();
+                this.showToast('Successfully logged in!', 'success');
+            } else {
+                this.showToast(result.error, 'error');
             }
-        }, 5000);
-    }
+        });
 
-    async deleteVideo(videoId) {
-        if (!confirm('Are you sure you want to delete this video?')) return;
+        registerForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userData = {
+                username: document.getElementById('reg-username').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                userType: document.getElementById('reg-user-type').value
+            };
 
-        try {
-            await api.deleteVideo(videoId);
-            this.showToast('Video deleted successfully', 'success');
-            this.loadDashboard(); // Refresh dashboard
-        } catch (error) {
-            console.error('Error deleting video:', error);
-            this.showToast('Failed to delete video', 'error');
-        }
-    }
+            const result = await auth.register(userData);
+            if (result.success) {
+                this.hideAuthModal();
+                this.updateNavigation();
+                this.showToast('Successfully registered!', 'success');
+            } else {
+                this.showToast(result.error, 'error');
+            }
+        });
 
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        authSwitchLink?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const currentMode = authSwitchLink.textContent.includes('Register') ? 'register' : 'login';
+            this.showAuthModal(currentMode);
+        });
     }
 }

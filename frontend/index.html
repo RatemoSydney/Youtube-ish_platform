@@ -33,8 +33,8 @@ data-page="dashboard">Dashboard</a>
 </button>
 <!-- Logged out state -->
 <div class="auth-buttons" id="auth-buttons">
-<button class="btn btn-outline" id="login-btn">Login</button>
-<button class="btn btn-primary" id="register-btn">Register</button>
+<button id="login-btn" class="btn btn-outline">Login</button>
+<button id="register-btn" class="btn btn-primary">Register</button>
 </div>
 <!-- Logged in state -->
 <div class="user-menu hidden" id="user-menu">
@@ -195,69 +195,66 @@ Upload Video
 </section>
 </main>
 <!-- Auth Modal -->
-<div class="modal hidden" id="auth-modal">
-<div class="modal-content">
-<div class="modal-header">
-<h2 id="modal-title">Login</h2>
-<button class="modal-close" id="modal-close">&times;</button>
-</div>
-<div class="modal-body">
+<div class="modal" id="auth-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modal-title">Login</h2>
+            <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Login Form -->
+            <form class="auth-form" id="login-form" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
 
-<!-- Login Form -->
-<form class="auth-form" id="login-form">
-<div class="form-group">
-<label for="login-username">Username or Email</label>
-<input type="text" id="login-username" required>
-</div>
-<div class="form-group">
-<label for="login-password">Password</label>
-<input type="password" id="login-password" required>
-</div>
-<button type="submit" class="btn btn-primary">Login</button>
-</form>
-<!-- Register Form -->
-<form class="auth-form hidden" id="register-form">
-<div class="form-group">
-<label for="reg-username">Username</label>
-<input type="text" id="reg-username" pattern="[a-zA-Z0-9_]+" required>
-<small>Only letters, numbers, and underscores allowed</small>
-</div>
-<div class="form-group">
-<label for="reg-email">Email</label>
-<input type="email" id="reg-email" required>
-</div>
-<div class="form-group">
-<label for="reg-password">Password</label>
-<input type="password" id="reg-password" minlength="6" required>
-<small>At least 6 characters with uppercase, lowercase, and number</small>
-</div>
-<div class="form-group">
-<label for="reg-user-type">Account Type</label>
-<select id="reg-user-type" required>
-<option value="viewer">Viewer</option>
-<option value="creator">Creator</option>
-</select>
-</div>
-<button type="submit" class="btn btn-primary">Register</button>
-</form>
-
-</div>
-<div class="modal-footer">
-<p class="auth-switch">
-<span id="auth-switch-text">Don't have an account?</span>
-<a href="#" id="auth-switch-link">Register here</a>
-</p>
-</div>
-</div>
+            <!-- Register Form -->
+            <form class="auth-form hidden" id="register-form" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" name="username" pattern="[a-zA-Z0-9_]+" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-user-type">Account Type</label>
+                    <select id="reg-user-type" name="userType" required>
+                        <option value="viewer">Viewer</option>
+                        <option value="creator">Creator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <p class="auth-switch">
+                <span id="auth-switch-text">Don't have an account?</span>
+                <a href="#" id="auth-switch-link">Register here</a>
+            </p>
+        </div>
+    </div>
 </div>
 <!-- Toast Notifications -->
 <div class="toast-container" id="toast-container"></div>
 <!-- Scripts -->
-<script src="js/config.js" type="module"></script>
-<script src="js/api.js" type="module"></script>
-<script src="js/auth.js" type="module"></script>
-<script src="js/video.js" type="module"></script>
-<script src="js/ui.js" type="module"></script>
-<script src="js/main.js" type="module"></script>
+<script type="module" src="js/config.js"></script>
+<script type="module" src="js/api.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/video.js"></script>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
